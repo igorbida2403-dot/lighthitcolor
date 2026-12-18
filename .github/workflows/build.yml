@@ -27,4 +27,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: LightHitColor-Mod
-          path: build/libs/*.jar
+          path: |
+            **/libs/*.jar
+            !**/libs/*-sources.jar
