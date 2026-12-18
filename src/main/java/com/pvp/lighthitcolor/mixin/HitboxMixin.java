@@ -1,23 +1,58 @@
 package com.pvp.lighthitcolor.mixin;
 
-import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import com.pvp.lighthitcolor.Lighthitcolor;
+import net.minecraft.client.renderer.debug.EntityHitboxDebugRenderer;
+import net.minecraft.gizmos.GizmoProperties;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyArgs;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(EntityRenderDispatcher.class)
+@Mixin(EntityHitboxDebugRenderer.class)
 public class HitboxMixin {
-    @ModifyArgs(
-        method = "renderHitbox",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ShapeRenderer;renderLineBox(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;DDDDDDFFFF)V")
+
+    @Redirect(
+        method = "*",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/gizmos/Gizmos;cuboid(Lnet/minecraft/world/phys/AABB;Lnet/minecraft/gizmos/GizmoStyle;Z)Lnet/minecraft/gizmos/GizmoProperties;")
     )
-    private static void hideEyeHeightLine(Args args) {
-        float r = args.get(8);
-        float g = args.get(9);
-        float b = args.get(10);
-        if (r == 1.0F && g == 0.0F && b == 0.0F) {
-            args.set(11, 0.0F);
+    private GizmoProperties customHitboxBox(AABB aabb, GizmoStyle style, boolean coloredCorner) {
+        int originalStroke = style.stroke();
+        if (originalStroke == 0xFFFF0000 || originalStroke == -65536) {
+            return Gizmos.cuboid(aabb, GizmoStyle.stroke(0x00000000, 0.0F), false);
         }
+        GizmoStyle customStyle = GizmoStyle.stroke(Lighthitcolor.hitboxColor, Lighthitcolor.hitboxWidth);
+        return Gizmos.cuboid(aabb, customStyle, false);
+    }
+
+    @Redirect(
+        method = "*",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/gizmos/Gizmos;cuboid(Lnet/minecraft/world/phys/AABB;Lnet/minecraft/gizmos/GizmoStyle;)Lnet/minecraft/gizmos/GizmoProperties;")
+    )
+    private GizmoProperties customHitboxBoxSimple(AABB aabb, GizmoStyle style) {
+        int originalStroke = style.stroke();
+        if (originalStroke == 0xFFFF0000 || originalStroke == -65536) {
+            return Gizmos.cuboid(aabb, GizmoStyle.stroke(0x00000000, 0.0F));
+        }
+        GizmoStyle customStyle = GizmoStyle.stroke(Lighthitcolor.hitboxColor, Lighthitcolor.hitboxWidth);
+        return Gizmos.cuboid(aabb, customStyle);
+    }
+
+    @Redirect(
+        method = "*",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/gizmos/Gizmos;line(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;IF)Lnet/minecraft/gizmos/GizmoProperties;")
+    )
+    private GizmoProperties hideEyeAndLookLines(Vec3 start, Vec3 end, int color, float width) {
+        return Gizmos.line(start, end, 0x00000000, 0.0F);
+    }
+
+    @Redirect(
+        method = "*",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/gizmos/Gizmos;arrow(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;IF)Lnet/minecraft/gizmos/GizmoProperties;")
+    )
+    private GizmoProperties hideLookArrow(Vec3 start, Vec3 end, int color, float width) {
+        return Gizmos.arrow(start, end, 0x00000000, 0.0F);
     }
 }
