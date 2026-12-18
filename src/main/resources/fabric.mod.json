@@ -1,3 +1,15 @@
+{
+	"schemaVersion": 1,
+	"id": "lighthitcolor",
+	"version": "${version}",
+	"name": "LightHitColor",
+	"description": "Custom hit color and PvP tweaks",
+	"authors": [
+		"igorbida"
+	],
+	"contact": {},
+	"license": "CC0-1.0",
+	"environment": "*",
 	"entrypoints": {
 		"main": [
 			"com.pvp.lighthitcolor.Lighthitcolor"
@@ -6,3 +18,10 @@
 	"mixins": [
 		"lighthitcolor.mixins.json"
 	],
+	"depends": {
+		"fabricloader": ">=0.16.0",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
