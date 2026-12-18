@@ -1,18 +1,16 @@
 {
-  "required": true,
-  "package": "com.pvp.lighthitcolor.mixin",
-  "compatibilityLevel": "JAVA_25",
-  "client": [
-    "OverlayTextureMixin",
-    "HitboxMixin",
-    "LowFireMixin",
-    "SmallShieldMixin",
-    "ScoreboardMixin",
-    "TotemMixin",
-    "TotemParticlesMixin",
-    "FullbrightMixin"
-  ],
-  "injectors": {
-    "defaultRequire": 1
-  }
+	"required": true,
+	"package": "com.pvp.lighthitcolor.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"OverlayTextureMixin",
+		"LowFireMixin",
+		"SmallShieldMixin",
+		"ScoreboardMixin",
+		"TotemParticlesMixin",
+		"FullbrightMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
 }
