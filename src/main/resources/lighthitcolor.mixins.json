@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "com.pvp.lighthitcolor.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "OverlayTextureMixin",
+    "HitboxMixin",
+    "LowFireMixin",
+    "SmallShieldMixin",
+    "ScoreboardMixin",
+    "TotemMixin",
+    "TotemParticlesMixin",
+    "FullbrightMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
