@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"OverlayTextureMixin",
+		"HitboxMixin",
 		"LowFireMixin",
 		"SmallShieldMixin",
 		"ScoreboardMixin",
