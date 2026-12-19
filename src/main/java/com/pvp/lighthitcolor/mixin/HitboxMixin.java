@@ -9,6 +9,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(EntityHitboxDebugRenderer.class)
@@ -42,10 +43,10 @@ public class HitboxMixin {
 
     @Redirect(
         method = "*",
-        at = @At(value = "INVOKE", target = "Lnet/minecraft/gizmos/Gizmos;line(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;IF)Lnet/minecraft/gizmos/GizmoProperties;")
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/gizmos/Gizmos;arrow(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;I)Lnet/minecraft/gizmos/GizmoProperties;")
     )
-    private GizmoProperties hideEyeAndLookLines(Vec3 start, Vec3 end, int color, float width) {
-        return Gizmos.line(start, end, 0x00000000, 0.0F);
+    private GizmoProperties hideLookArrowSimple(Vec3 start, Vec3 end, int color) {
+        return Gizmos.arrow(start, end, 0x00000000);
     }
 
     @Redirect(
@@ -54,5 +55,21 @@ public class HitboxMixin {
     )
     private GizmoProperties hideLookArrow(Vec3 start, Vec3 end, int color, float width) {
         return Gizmos.arrow(start, end, 0x00000000, 0.0F);
+    }
+
+    @Redirect(
+        method = "*",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/gizmos/Gizmos;line(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;I)Lnet/minecraft/gizmos/GizmoProperties;")
+    )
+    private GizmoProperties hideLookLineSimple(Vec3 start, Vec3 end, int color) {
+        return Gizmos.line(start, end, 0x00000000);
+    }
+
+    @Redirect(
+        method = "*",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/gizmos/Gizmos;line(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;IF)Lnet/minecraft/gizmos/GizmoProperties;")
+    )
+    private GizmoProperties hideLookLine(Vec3 start, Vec3 end, int color, float width) {
+        return Gizmos.line(start, end, 0x00000000, 0.0F);
     }
 }
