@@ -3,6 +3,7 @@
 	"package": "com.pvp.lighthitcolor.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"OverlayTextureAccessor",
 		"OverlayTextureMixin",
 		"HitboxMixin",
 		"LowFireMixin",
