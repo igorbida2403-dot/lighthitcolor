@@ -1,11 +1,15 @@
 package com.pvp.lighthitcolor;
 
+import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.brigadier.arguments.StringArgumentType;
-import com.pvp.lighthitcolor.mixin.OverlayTextureMixin;
+import com.pvp.lighthitcolor.mixin.OverlayTextureAccessor;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -58,7 +62,6 @@ public class Lighthitcolor implements ModInitializer {
 		loadConfig();
 
 		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-			// 1. /hitbox color <name>
 			dispatcher.register(ClientCommands.literal("hitbox")
 				.then(ClientCommands.literal("color")
 					.then(ClientCommands.argument("name", StringArgumentType.word())
@@ -83,7 +86,6 @@ public class Lighthitcolor implements ModInitializer {
 				)
 			);
 
-			// 2. /hitcolor <name>
 			dispatcher.register(ClientCommands.literal("hitcolor")
 				.then(ClientCommands.argument("name", StringArgumentType.word())
 					.suggests((context, builder) -> {
@@ -96,7 +98,7 @@ public class Lighthitcolor implements ModInitializer {
 						String input = StringArgumentType.getString(context, "name").toLowerCase();
 						if (HIT_COLORS.containsKey(input)) {
 							hitTintColor = HIT_COLORS.get(input);
-							OverlayTextureMixin.reloadOverlayTexture();
+							reloadOverlayTexture();
 							saveConfig();
 							context.getSource().sendFeedback(Component.literal("§aКолір підсвічування удару: §f" + input));
 						} else {
@@ -107,7 +109,6 @@ public class Lighthitcolor implements ModInitializer {
 				)
 			);
 
-			// 3. /totem scale <value>
 			dispatcher.register(ClientCommands.literal("totem")
 				.then(ClientCommands.literal("scale")
 					.then(ClientCommands.argument("size", StringArgumentType.word())
@@ -145,6 +146,24 @@ public class Lighthitcolor implements ModInitializer {
 				)
 			);
 		});
+	}
+
+	public static void reloadOverlayTexture() {
+		try {
+			OverlayTexture overlay = Minecraft.getInstance().gameRenderer.overlayTexture();
+			DynamicTexture dynTex = ((OverlayTextureAccessor) (Object) overlay).getTexture();
+			NativeImage nativeImage = dynTex.getPixels();
+			if (nativeImage == null) return;
+			for (int i = 0; i < 16; ++i) {
+				for (int j = 0; j < 16; ++j) {
+					if (i < 8) {
+						nativeImage.setPixel(j, i, hitTintColor);
+					}
+				}
+			}
+			dynTex.upload();
+		} catch (Exception ignored) {
+		}
 	}
 
 	private static void loadConfig() {
